@@ -2,7 +2,7 @@
 
 A free web app for JEE students. Log every question you get wrong, and it brings each one back for re-attempt after 1, 3, 7, 21 and 60 days until you get it right every time. It also shows which chapters and which *kinds* of mistakes cost you the most.
 
-**Live:** `[LINK AFTER GITHUB PAGES IS ON]` · No sign-up, works on a phone, data stays on your device.
+**Live:** https://swastik87871-cell.github.io/mistake-log/ · No sign-up, works on a phone, data stays on your device.
 
 ## Problem
 
