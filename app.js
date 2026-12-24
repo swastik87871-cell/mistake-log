@@ -110,3 +110,7 @@ $("importFile").addEventListener("change", async (e) => {
 });
 
 render();
+// Another tab saved something: take it over, or the next save here would undo it.
+addEventListener("storage", (e) => { if (e.key === KEY) { mistakes = load(); render(); } });
+// A tab left open since yesterday shows today's revisions when you come back to it.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
