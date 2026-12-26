@@ -4,7 +4,8 @@ let mistakes = load();
 function load() {
   try { return SRS.validate(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return []; }
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(mistakes)); render(); }
+const own = () => mistakes.filter((m) => !m.example);  // the example is only there to try the app: never saved, never in a backup
+function save() { localStorage.setItem(KEY, JSON.stringify(own())); render(); }
 const $ = (id) => document.getElementById(id);
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -48,6 +49,10 @@ function renderReview() {
     list.append(el("p", { textContent: mistakes.length
       ? "Nothing to revise today. Log new mistakes as you practise."
       : "No mistakes logged yet. After your next practice session, log every question you got wrong." }));
+    if (!mistakes.length) list.append(el("button", { className: "btn", type: "button", textContent: "Try it with an example", onclick: () => {
+      mistakes = [{ example: true, ...SRS.newMistake({ subject: "Physics", type: SRS.TYPES[0], chapter: "Rotational motion (example)", source: "HC Verma Ch 10, Q 23", note: "Check the sign of the torque before writing the equation" }, SRS.addDays(SRS.today(), -1)) }];
+      render();
+    } }));
     return;
   }
   list.append(el("p", { className: "meta", textContent: "Re-attempt each question without looking at the solution, then be honest:" }));
@@ -89,7 +94,7 @@ function renderInsights() {
 function render() { renderReview(); renderInsights(); }
 
 $("exportBtn").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(mistakes, null, 1)], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify(own(), null, 1)], { type: "application/json" }));
   el("a", { href: url, download: `mistake-log-${SRS.today()}.json` }).click();
   URL.revokeObjectURL(url);
 });
@@ -100,7 +105,7 @@ $("importFile").addEventListener("change", async (e) => {
   try {
     const raw = JSON.parse(await file.text());
     const good = SRS.validate(raw);
-    if (!confirm(`Replace your current ${mistakes.length} mistakes with ${good.length} from this backup?`)) return;
+    if (!confirm(`Replace your current ${own().length} mistakes with ${good.length} from this backup?`)) return;
     mistakes = good;
     save();
     $("backupMsg").textContent = `Restored ${good.length} mistakes` + (good.length < raw.length ? ` (skipped ${raw.length - good.length} damaged entries).` : ".");
@@ -109,6 +114,7 @@ $("importFile").addEventListener("change", async (e) => {
   } finally { e.target.value = ""; }
 });
 
+$("inapp").hidden = !/Instagram/.test(navigator.userAgent);
 render();
 // Another tab saved something: take it over, or the next save here would undo it.
 addEventListener("storage", (e) => { if (e.key === KEY) { mistakes = load(); render(); } });
